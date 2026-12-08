@@ -13,7 +13,7 @@ public class Plugin : BasePlugin<BasePluginConfiguration>
     {
     }
 
-    public override string Name => "MCU Timeline";
+    public override string Name => "Marvel Cinematic Universe (Chronological)";
 
     public override string Description => "Keeps a collection of your MCU films in story order. By asuunn.";
 
