@@ -10,8 +10,6 @@ A Jellyfin 12.4+ plugin that keeps a collection of your MCU films in story order
 
 Films only, matched by title and year. The collection updates at startup and every 12 hours.
 
-## Release a new version
-GitHub > Actions > Release > Run workflow, and enter a higher version number.
 
 Order based on the IMDb list "MCU Chronological Order" by JackBauerCZE.
 Not affiliated with Marvel or Jellyfin.
