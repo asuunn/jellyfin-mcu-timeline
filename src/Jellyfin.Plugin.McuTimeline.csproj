@@ -8,4 +8,8 @@
     <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)" ExcludeAssets="runtime" />
     <PackageReference Include="Jellyfin.Model" Version="$(JellyfinVersion)" ExcludeAssets="runtime" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="poster.jpg" LogicalName="poster.jpg" Condition="Exists('poster.jpg')" />
+    <EmbeddedResource Include="backdrop.jpg" LogicalName="backdrop.jpg" Condition="Exists('backdrop.jpg')" />
+  </ItemGroup>
 </Project>

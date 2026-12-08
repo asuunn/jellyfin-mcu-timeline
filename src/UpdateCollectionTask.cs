@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ using MediaBrowser.Controller.Collections;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -15,7 +17,11 @@ namespace Jellyfin.Plugin.McuTimeline;
 
 public class UpdateCollectionTask : IScheduledTask
 {
-    private const string CollectionName = "MCU Timeline Order";
+    private const string CollectionName = "Marvel Cinematic Universe (Chronological)";
+
+    // Only used when the collection has no description yet.
+    private const string CollectionOverview =
+        "Every Marvel Cinematic Universe film in story order, from Captain America's origins in the 1940s onwards.";
 
     private readonly ILibraryManager _library;
     private readonly ICollectionManager _collections;
@@ -96,6 +102,8 @@ public class UpdateCollectionTask : IScheduledTask
             await collection.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
         }
 
+        await AddDetails(collection, cancellationToken).ConfigureAwait(false);
+
         var current = collection.LinkedChildren.Select(c => c.ItemId ?? Guid.Empty).ToList();
         if (!current.SequenceEqual(ids))
         {
@@ -108,5 +116,41 @@ public class UpdateCollectionTask : IScheduledTask
         }
 
         progress.Report(100);
+    }
+
+    // Fills in the description and pictures, without overwriting ones you have set.
+    private static async Task AddDetails(BoxSet collection, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(collection.Overview))
+        {
+            collection.Overview = CollectionOverview;
+            await collection.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
+        }
+
+        await AddImage(collection, ImageType.Primary, "poster.jpg", cancellationToken).ConfigureAwait(false);
+        await AddImage(collection, ImageType.Backdrop, "backdrop.jpg", cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task AddImage(BoxSet collection, ImageType type, string fileName, CancellationToken cancellationToken)
+    {
+        if (collection.HasImage(type))
+        {
+            return;
+        }
+
+        using var source = typeof(UpdateCollectionTask).Assembly.GetManifestResourceStream(fileName);
+        if (source is null)
+        {
+            return;
+        }
+
+        var path = Path.Combine(collection.Path, fileName);
+        using (var target = File.Create(path))
+        {
+            await source.CopyToAsync(target, cancellationToken).ConfigureAwait(false);
+        }
+
+        collection.SetImagePath(type, path);
+        await collection.UpdateToRepositoryAsync(ItemUpdateType.ImageUpdate, cancellationToken).ConfigureAwait(false);
     }
 }
