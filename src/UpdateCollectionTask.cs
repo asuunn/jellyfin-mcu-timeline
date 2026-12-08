@@ -121,6 +121,12 @@ public class UpdateCollectionTask : IScheduledTask
     // Fills in the description and pictures, without overwriting ones you have set.
     private static async Task AddDetails(BoxSet collection, CancellationToken cancellationToken)
     {
+        if (collection.PremiereDate is null)
+        {
+            collection.PremiereDate = new DateTime(2008, 5, 2, 0, 0, 0, DateTimeKind.Utc);
+            collection.ProductionYear = 2008;
+            await collection.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
+        }
         if (string.IsNullOrWhiteSpace(collection.Overview))
         {
             collection.Overview = CollectionOverview;
